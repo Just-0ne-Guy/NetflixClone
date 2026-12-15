@@ -104,7 +104,6 @@ export default function AccountPage() {
 
   useEffect(() => {
     if (!user) return;
-
     const subsRef = collection(db, "customers", user.uid, "subscriptions");
 
     const unsub = onSnapshot(
