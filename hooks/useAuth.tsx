@@ -6,6 +6,7 @@ import {
   signInWithEmailAndPassword,
   signOut,
   User,
+  signInAnonymously,
 } from "firebase/auth";
 
 import { useRouter } from "next/navigation";
@@ -16,6 +17,7 @@ interface IAuth {
   user: User | null;
   signUp: (email: string, password: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
+  signInAsGuest: () => Promise<void>;
   logout: () => Promise<void>;
   error: string | null;
   loading: boolean;
@@ -25,6 +27,7 @@ const AuthContext = createContext<IAuth>({
   user: null,
   signUp: async () => {},
   signIn: async () => {},
+  signInAsGuest: async () => {},
   logout: async () => {},
   error: null,
   loading: false,
@@ -49,7 +52,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           setLoading(false);
         } else {
           setUser(null);
-          setLoading(true);
+          setLoading(false);
           router.push("/login");
         }
 
@@ -83,6 +86,20 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       .finally(() => setLoading(false));
   };
 
+  const signInAsGuest = async () => {
+  setLoading(true);
+
+  try {
+    const userCredential = await signInAnonymously(auth);
+    setUser(userCredential.user);
+    router.push("/");
+  } catch (error) {
+    alert(error instanceof Error ? error.message : "Guest login failed");
+  } finally {
+    setLoading(false);
+  }
+};
+
   const logout = async () => {
     setLoading(true);
 
@@ -95,16 +112,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   const memoedValue = useMemo(
-    () => ({
-      user,
-      signUp,
-      signIn,
-      loading,
-      logout,
-      error,
-    }),
-    [user, loading]
-  );
+  () => ({
+    user,
+    signUp,
+    signIn,
+    signInAsGuest,
+    loading,
+    logout,
+    error,
+  }),
+  [user, loading]
+);
 
   return (
     <AuthContext.Provider value={memoedValue}>

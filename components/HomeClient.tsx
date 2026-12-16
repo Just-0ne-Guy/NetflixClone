@@ -10,10 +10,8 @@ import Row from "@/components/Row";
 import useList from "@/hooks/useList";
 import { Movie } from "@/typings";
 import useAuth from "@/hooks/useAuth";
-import useSubscription from "@/hooks/useSubscription";
 import { useModalStore } from "../store/modalStore";
 import useSubscriptionStatus from "@/hooks/useSubscriptionStatus";
-
 
 interface Props {
   netflixOriginals: Movie[];
@@ -26,27 +24,34 @@ interface Props {
   documentaries: Movie[];
 }
 
-
 export default function HomeClient(props: Props) {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
-  const { isSubscribed, loading: subLoading } = useSubscriptionStatus(user);
+  const isGuest = user?.isAnonymous === true;
+
+  const { isSubscribed, loading: subLoading } = useSubscriptionStatus(
+    isGuest ? null : user,
+  );
   const isOpen = useModalStore((s) => s.isOpen);
-  const list = useList(user?.uid)
+  const list = useList(user?.uid);
   const myList = (list as unknown as Movie[]) || [];
 
   useEffect(() => {
-    if (!authLoading && user && !subLoading && !isSubscribed) {
+    if (!authLoading && user && !isGuest && !subLoading && !isSubscribed) {
       router.replace("/plan");
     }
-  }, [authLoading, user, subLoading, isSubscribed, router]);
+  }, [authLoading, user, isGuest, subLoading, isSubscribed, router]);
 
-  if (authLoading || (user && subLoading)) {
-    return <div className="min-h-screen bg-black grid place-items-center text-white">loading...</div>;
+  if (authLoading || (user && !isGuest && subLoading)) {
+    return (
+      <div className="min-h-screen bg-black grid place-items-center text-white">
+        loading...
+      </div>
+    );
   }
 
-  if (user && !isSubscribed) {
-    return <div className="min-h-screen bg-black" />; // redirecting
+  if (user && !isGuest && !isSubscribed) {
+    return <div className="min-h-screen bg-black" />;
   }
 
   // subscribed → home

@@ -78,8 +78,21 @@ function Header() {
   }, []);
 
   const [showSearch, setShowSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
   const searchWrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const query = searchQuery.trim();
+
+    if (!query) return;
+
+    const timeout = setTimeout(() => {
+      router.replace(`/search?q=${encodeURIComponent(query)}`);
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  }, [searchQuery, router]);
 
   useEffect(() => {
     if (showSearch) {
@@ -215,7 +228,9 @@ function Header() {
               <input
                 ref={inputRef}
                 type="text"
-                placeholder="Titles, people, genres"
+                placeholder="Movies and TV shows"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className={[
                   "w-full bg-transparent text-sm text-white placeholder:text-white/60",
                   "outline-none focus:outline-none focus:ring-0",

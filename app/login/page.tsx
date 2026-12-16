@@ -13,7 +13,7 @@ interface Inputs {
 
 function Login() {
   const [login, setLogin] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, signInAsGuest, loading } = useAuth();
 
   const {
     register,
@@ -99,9 +99,11 @@ function Login() {
 
           <button
             type="button"
-            className="w-full rounded bg-[#333]/80 py-3 font-semibold text-white hover:bg-[#333] transition cursor-no-drop"
+            onClick={signInAsGuest}
+            disabled={loading}
+            className="w-full rounded bg-[#333]/80 py-3 font-semibold text-white hover:bg-[#444] transition cursor-pointer disabled:opacity-50"
           >
-            Use a Sign-In Code
+            {loading ? "Loading..." : "Continue as Guest"}
           </button>
 
           <button
@@ -135,8 +137,9 @@ function Login() {
           </p>
 
           <p className="text-xs text-gray-400">
-            This page is protected by Google reCAPTCHA to ensure you&apos;re not
-            a bot.
+            This is an independent educational portfolio project. It is not
+            affiliated with Netflix. Please use guest access to explore the
+            demo.
           </p>
         </div>
       </form>
